@@ -1,9 +1,10 @@
 import type { AlarmEvent, AlarmSession } from "../types/runtime.ts";
+import { getAuditHeaders } from "./auditLog.ts";
 
 async function post(path: string, body: unknown) {
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuditHeaders() },
     body: JSON.stringify(body),
     keepalive: false,
   });
@@ -65,7 +66,7 @@ export async function pruneAlarmHistory(
     `/api/projects/${encodeURIComponent(projectId)}/alarm-events/prune`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuditHeaders() },
       body: JSON.stringify(policy),
     },
   );

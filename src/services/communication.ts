@@ -1,4 +1,5 @@
 import type { Project } from "../model";
+import { getAuditHeaders } from "./auditLog";
 export type TagSample = {
   value: unknown;
   quality: "good" | "bad" | "waiting";
@@ -27,7 +28,7 @@ export async function communicationRequest<T>(
       ? { signal: AbortSignal.timeout(timeoutMs) }
       : {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...getAuditHeaders() },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(timeoutMs),
         },

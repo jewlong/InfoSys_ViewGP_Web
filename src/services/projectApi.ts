@@ -1,5 +1,6 @@
 import { validateProject, type Project } from "../model";
 import type { ProjectRow } from "../types/editor";
+import { getAuditHeaders } from "./auditLog";
 
 async function readJson<T>(
   response: Response,
@@ -39,7 +40,9 @@ export async function listProjects(): Promise<ProjectRow[]> {
 export async function getProject(
   id: string,
 ): Promise<{ project: Project; revision: number }> {
-  const response = await fetch(`/api/projects/${encodeURIComponent(id)}`);
+  const response = await fetch(`/api/projects/${encodeURIComponent(id)}`, {
+    headers: getAuditHeaders(),
+  });
   const data = await readJson<{ project: Project; revision: number }>(
     response,
     "無法開啟專案",
@@ -61,7 +64,7 @@ export async function saveProject(
       `/api/projects/${encodeURIComponent(project.id)}`,
       {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuditHeaders() },
         body,
       },
     );
@@ -91,7 +94,7 @@ export async function updateVersionLabel(
     `/api/projects/${encodeURIComponent(id)}/versions/${revision}/label`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuditHeaders() },
       body: JSON.stringify({ label }),
     },
   );
@@ -136,7 +139,7 @@ export async function restoreVersion(
     `/api/projects/${encodeURIComponent(id)}/restore`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuditHeaders() },
       body: JSON.stringify({ sourceRevision, revision }),
     },
   );

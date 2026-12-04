@@ -21,6 +21,13 @@ import { useSelection } from "./useSelection";
 import { useSimulation } from "./useSimulation";
 import { useAlarmPersistence } from "./useAlarmPersistence";
 import { canInherit, isPopup, screenReferences } from "../services/screenRules";
+import {
+  canViewAuditLogs as checkAuditAccess,
+  getOperatorName,
+  recordAuditEvent,
+  recordSessionEvent,
+  setOperatorName,
+} from "../services/auditLog";
 export function useEditorCore() {
   const historyState = useHistory(demoProject);
   const {
@@ -84,9 +91,26 @@ export function useEditorCore() {
     [menu, setMenu] = useState<string | null>(null),
     [dialog, setDialog] = useState<Dialog>(null);
   const [bottom, setBottom] = useState(false);
+  const [operatorName, setOperatorState] = useState(() => getOperatorName());
+  const [canViewAuditLogs, setCanViewAuditLogs] = useState(false);
   const [theme, setTheme] = useState<"engineering" | "humanized">(
     "engineering",
   );
+  useEffect(() => {
+    void recordSessionEvent("visit", getOperatorName() || "訪客", "開啟 ViewGP 工作台");
+    void checkAuditAccess().then(setCanViewAuditLogs);
+  }, []);
+  async function loginOperator(name: string) {
+    const clean = setOperatorName(name);
+    setOperatorState(clean);
+    await recordSessionEvent("login", clean || "訪客", clean ? `登入為「${clean}」` : "切換為訪客身分");
+  }
+  async function logoutOperator() {
+    const prev = operatorName || "訪客";
+    await recordSessionEvent("logout", prev, `「${prev}」登出`);
+    setOperatorName("");
+    setOperatorState("");
+  }
   const [variableDraft, setVariableDraft] = useState<Variable | null>(null),
     [variableSearch, setVariableSearch] = useState("");
   const [clipboard, setClipboard] = useState<Element[]>([]);
@@ -255,6 +279,7 @@ export function useEditorCore() {
     }
     editScreen((s) => s.elements.push(e));
     setSelected([e.id]);
+    recordAuditEvent("element_add", e.id, `新增元件「${e.name}」(${kind}) 至畫面「${screen.name}」`);
   }
   function remove() {
     const ids = screen.elements
@@ -265,6 +290,7 @@ export function useEditorCore() {
       (s) => (s.elements = s.elements.filter((e) => !ids.includes(e.id))),
     );
     setSelected([]);
+    recordAuditEvent("element_delete", screen.id, `刪除 ${ids.length} 個元件`);
   }
   function copy(cut = false) {
     const items = clone(screen.elements.filter((e) => selected.includes(e.id)));
@@ -337,6 +363,7 @@ export function useEditorCore() {
     change((p) => p.screens.push(s));
     setScreenId(s.id);
     setSelected([]);
+    recordAuditEvent("screen_add", s.id, `${popup ? "新增對話盒" : duplicate ? "複製畫面" : "新增畫面"}「${s.name}」`);
   }
   function newDialog() {
     newScreen(false, true);
@@ -364,6 +391,7 @@ export function useEditorCore() {
       if (p.startScreenId === screen.id)
         p.startScreenId = p.screens.find((s) => !isPopup(s))!.id;
     });
+    recordAuditEvent("screen_delete", screen.id, `刪除畫面「${screen.name}」`);
     setScreenId("");
     setSelected([]);
   }
@@ -426,6 +454,11 @@ export function useEditorCore() {
     setSelected([]);
     setMode(next);
     setMenu(null);
+    recordAuditEvent(
+      "mode_start",
+      project.id,
+      `${next === "run" ? "執行專案" : "預覽畫面"}（${communicationMode === "online" ? "設備連線" : "離線模擬"}）`,
+    );
     notify(
       (next === "run" ? "專案開始執行" : "預覽目前畫面") +
         " · " +
@@ -582,7 +615,16 @@ export function useEditorCore() {
     setSavedSnapshot,
     dirty,
     mode,
-    setMode,
+    setMode: (nextMode: "edit" | "preview" | "run") => {
+      if (nextMode === "edit" && mode !== "edit") {
+        recordAuditEvent("mode_stop", project.id, "返回工程編輯模式");
+      }
+      setMode(nextMode);
+    },
+    operatorName,
+    canViewAuditLogs,
+    loginOperator,
+    logoutOperator,
     running,
     values,
     setValues,

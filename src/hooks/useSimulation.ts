@@ -1,4 +1,5 @@
 import { useCommunication } from "./useCommunication";
+import { recordAuditEvent } from "../services/auditLog";
 import { useRuntimeData } from "./useRuntimeData";
 import { evaluateAction, inputError, parseNumber } from "../services/dataRules";
 import {
@@ -255,6 +256,7 @@ export function useSimulation({
     } else if (e.action === "momentary") writeValue(result.variableId, result.value);
     else stageOrWrite(sourceScreenId, result.variableId, result.value);
     setLogs((l) => [`${e.name} · 動作：${e.action}`, ...l].slice(0, 50));
+    recordAuditEvent("hmi_action", e.name || e.id, `執行動作：${e.action}`);
   }
   function momentaryAction(e: Element, down: boolean, sourceScreenId: string) {
     if (!down) {
@@ -303,6 +305,7 @@ export function useSimulation({
     }
     stageOrWrite(sourceScreenId, variable.id, parseNumber(raw)!);
     setLogs((old) => [`${e.name} · 輸入：${raw}`, ...old].slice(0, 50));
+    recordAuditEvent("hmi_input", e.name || e.id, `輸入數值：${raw}（變數 ${variable.name}）`);
     return undefined;
   }
   return {

@@ -1,4 +1,5 @@
 import type { CommunicationDevice } from "../model";
+import { getAuditHeaders } from "./auditLog";
 
 export type ConnectionTestResult = {
   ok: boolean;
@@ -11,7 +12,7 @@ export async function testDeviceConnection(
 ): Promise<ConnectionTestResult> {
   const response = await fetch("/api/communication/test", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuditHeaders() },
     body: JSON.stringify(device),
   });
   const data = await response.json();

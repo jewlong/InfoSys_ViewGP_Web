@@ -7,6 +7,7 @@ import { AlarmManagementDialog } from "./AlarmManagementDialog";
 import { ImageResourcesDialog } from "./ImageResourcesDialog";
 import { ElementPropertiesDialog } from "./ElementPropertiesDialog";
 import { PiZeroDeployDialog } from "./PiZeroDeployDialog";
+import { AuditLogDialog } from "./AuditLogDialog";
 import { AlertCircle, Check, ChevronRight, FolderOpen, X } from "lucide-react";
 import { useEditorContext } from "../../context/EditorContext";
 import { type Variable } from "../../model";
@@ -43,6 +44,7 @@ export function ProjectDialogs() {
   if (dialog === "assets") return <ImageResourcesDialog />;
   if (dialog === "element") return <ElementPropertiesDialog />;
   if (dialog === "pizero") return <PiZeroDeployDialog />;
+  if (dialog === "audit") return <AuditLogDialog />;
   if (dialog === "offlineDraft" && recoverableDraft) {
     return (
       <div className="modal-backdrop" onClick={cancelRecoverableDraft}>

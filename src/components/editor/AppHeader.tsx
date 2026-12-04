@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import { useEditorContext } from "../../context/EditorContext";
 import infosystemLogo from "../../assets/infosystem-logo.jpg";
 export function AppHeader() {
@@ -9,6 +10,9 @@ export function AppHeader() {
     communicationMode,
     communicationSnapshot,
     communicationError,
+    operatorName,
+    canViewAuditLogs,
+    setDialog,
   } = useEditorContext();
   const state = !running
     ? "edit"
@@ -43,6 +47,24 @@ export function AppHeader() {
         </span>
       </div>
       <div className="header-right">
+        <button
+          type="button"
+          className="header-revision"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+            cursor: "pointer",
+            background: "transparent",
+            border: "1px solid var(--border, rgba(255,255,255,0.16))",
+            color: "inherit",
+          }}
+          title={canViewAuditLogs ? "設定登入者並查看 IP 與操作紀錄" : "設定或切換登入者身分"}
+          onClick={() => setDialog("audit")}
+        >
+          <User size={13} />
+          <span>{operatorName || "訪客"}{canViewAuditLogs ? " · 紀錄" : ""}</span>
+        </button>
         <span className="header-revision">版本 {revision}</span>
         <span className="connection" data-state={state}>
           <span />

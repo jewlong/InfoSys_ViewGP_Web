@@ -13,6 +13,7 @@ export type Dialog =
   | "check"
   | "pizero"
   | "wizard"
+  | "audit"
   | null;
 export type Notice = { text: string; error?: boolean };
 export type ProjectRow = {

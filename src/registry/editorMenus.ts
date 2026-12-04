@@ -32,6 +32,7 @@ export function createEditorMenus(editor: EditorCore): MenuItems {
     clipboard,
     importRef,
     notify,
+    canViewAuditLogs,
     change,
     patch,
     undo,
@@ -80,6 +81,7 @@ export function createEditorMenus(editor: EditorCore): MenuItems {
       },
       { label: "匯出專案", fn: exportProject },
       { label: "匯出 / 部署至 Pi Zero…", fn: () => setDialog("pizero") },
+      { label: canViewAuditLogs ? "登入與操作紀錄…" : "登入者身分…", fn: () => setDialog("audit") },
       {
         label: "下載 SQLite 資料庫備份",
         fn: () => {
